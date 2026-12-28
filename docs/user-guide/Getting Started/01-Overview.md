@@ -5,7 +5,7 @@ Linux, iOS and iPadOS. Listen to your channels, transmit, send tones, set up
 patches, and review recorded calls in one workspace, on your computer, iPhone or
 iPad. Diagnostics are there when you need to investigate a problem.
 
-Version 0.8.0 covers Apple Silicon and Intel Macs, Windows x64 and ARM64, and
+Version 0.8.1 covers Apple Silicon and Intel Macs, Windows x64 and ARM64, and
 Linux x64 and ARM64. macOS 14 and newer is officially supported; macOS 12 and 13
 remain best-effort compatibility targets. iPhone and iPad use the
 [public TestFlight beta](https://testflight.apple.com/join/KuYtQqja), distributed separately from desktop packages.
