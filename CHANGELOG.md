@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Fixed
+
+- Update YamlDotNet to 18.1.2 so a malformed configuration file can't crash
+  Console NEO while it loads ([GHSA-r5w3-c3gf-w53h](https://github.com/advisories/GHSA-r5w3-c3gf-w53h)).
+
 ## [0.8.0] - 2026-09-14
 
 Changes since 0.7.0.

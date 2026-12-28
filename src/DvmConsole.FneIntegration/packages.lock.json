@@ -27,8 +27,8 @@
       },
       "YamlDotNet": {
         "type": "Transitive",
-        "resolved": "16.2.0",
-        "contentHash": "iKVYog7JNiFOTr4gMHSjCqrGFD2NyABUHgSkRq9XR8A2+fsWepSWTpjHAOnKo1LVAHjy33o6I0u6lo5Ng0NtAw=="
+        "resolved": "18.1.2",
+        "contentHash": "tICOyA2dfHxfaz1zYUQuos988sMUk/EMjmZ+BR97Y0I6vdjwSdAsIiZM5ev8abxYc+8Sbej1mYCYT2J3sjJ98w=="
       },
       "dvmconsole.application": {
         "type": "Project",
@@ -56,7 +56,7 @@
       "dvmconsole.core": {
         "type": "Project",
         "dependencies": {
-          "YamlDotNet": "[16.2.0, )"
+          "YamlDotNet": "[18.1.2, )"
         }
       },
       "dvmconsole.fne": {
