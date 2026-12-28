@@ -8,6 +8,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- Finish calls promptly when the same talkgroup is on more than one card or zone.
+  Activity could keep showing the call as Active, and its recording couldn't be
+  played, until another call on that talkgroup ended.
+
 - Update YamlDotNet to 18.1.2 so a malformed configuration file can't crash
   Console NEO while it loads ([GHSA-r5w3-c3gf-w53h](https://github.com/advisories/GHSA-r5w3-c3gf-w53h)).
 

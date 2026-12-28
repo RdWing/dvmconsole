@@ -594,6 +594,18 @@ internal sealed class ReceiveRouteCoordinator
             runtime.Advance(routeKey, now, channel.Identity.SessionId));
     }
 
+    /// <summary>
+    /// Copies the route's active streams to every card that shows it. One card owns
+    /// presentation, but all of them record the call when its terminator arrives.
+    /// </summary>
+    public void SynchronizeActiveStreams(ReceiveRouteProjectionDecision projection)
+    {
+        if (!presentationRoutes.TryGetValue(projection.RouteKey, out ConsoleChannelState[]? cards))
+            return;
+        foreach (ConsoleChannelState card in cards)
+            card.Receive.SetProjection(projection.ActiveStreamIds);
+    }
+
     public ConsoleChannelState? ResolveProjectionTarget(
         ChannelRouteKey routeKey,
         uint streamId,

@@ -300,6 +300,54 @@ public sealed class ReceiveOrchestrationTests
         Assert.Equal(1, rig.CompletedStreams);
     }
 
+    [Theory]
+    [InlineData(1, true)]
+    [InlineData(2, true)]
+    [InlineData(3, true)]
+    [InlineData(1, false)]
+    [InlineData(2, false)]
+    public async Task EndedCallClosesWhenItsTalkgroupIsOnSeveralCards(int cards, bool terminated)
+    {
+        await using var rig = new Rig(Enumerable.Range(1, cards)
+            .Select(card => Channel($"Zone {card}", mode: "p25")).ToArray());
+        rig.AudioChannels.Add(rig.Channels[0].Id);
+        rig.QueuedPacketsFinished.SetResult();
+        var history = new ConsoleCallHistory();
+        var directory = new ConsoleChannelMediaDirectory(rig.Channels
+            .Select(channel => (channel.SessionState, new RadioAliasIndex(null))));
+        var ports = new CallClosingPorts();
+        var retirement = new ReceiveEpisodeRetirement(rig.Episodes, new(ports), new([rig.SharedSystem]), history, ports);
+        var coordinator = new ReceiveChannelTrafficCoordinator(rig.Traffic, rig, rig.Dispatch, retirement,
+            new(history, directory, ports), ports);
+        void Receive(FneTrafficFrame frame, DateTimeOffset now)
+        {
+            var decision = rig.Traffic.ObserveIngress(rig.SharedSystem, frame, now, frame.PacketSequence);
+            coordinator.Process(rig.SharedSystem, new(decision, ReceiveStateTargets.Empty, ReceiveStateTargets.Empty));
+        }
+
+        var now = DateTimeOffset.UnixEpoch;
+        Receive(Frame(1, protocol: FneTrafficProtocol.P25), now);
+        Receive(Frame(2, protocol: FneTrafficProtocol.P25), now.AddMilliseconds(180));
+        if (terminated)
+            Receive(Frame(3, protocol: FneTrafficProtocol.P25, terminator: true), now.AddMilliseconds(360));
+        Assert.True(Assert.Single(history.Snapshot).IsActive);
+
+        for (int second = 1; second <= 10; second++)
+        {
+            int handled = rig.Projections.Count;
+            rig.Traffic.Advance(now.AddSeconds(second));
+            foreach (var projection in rig.Projections.Skip(handled).ToArray())
+                coordinator.ProjectReceiveLifecycleDecision(
+                    rig.Channels.Single(channel => channel.Id == projection.Channel).SessionState,
+                    projection.Decision, now.AddSeconds(second));
+            retirement.Advance(now.AddSeconds(second));
+        }
+
+        Assert.False(Assert.Single(history.Snapshot).IsActive);
+        Assert.NotEmpty(ports.CompletedEpisodes);
+        Assert.All(rig.Channels, channel => Assert.False(channel.SessionState.Receive.IsTracking(77)));
+    }
+
     [Fact]
     public async Task RouteExpiryProjectsTheSelectedOwnerThroughThePresentationPort()
     {
@@ -320,6 +368,26 @@ public sealed class ReceiveOrchestrationTests
         => new(protocol, 1, 42, destination, slot, "GROUP", terminator ? "TERMINATOR" : "VOICE",
             terminator ? "TERMINATOR_WITH_LC" : protocol == FneTrafficProtocol.P25 ? "LDU1" : "VOICE",
             sequence, stream, [], fneBoundary, transport);
+
+    private sealed class CallClosingPorts : IReceiveEpisodeRetirementPort, IReceiveEpisodeCompletionPort,
+        IReceiveCallHistoryPresentation, IReceiveChannelTrafficPort
+    {
+        public List<long> CompletedEpisodes { get; } = [];
+        public void ProjectCompletion(ConsoleCallCompletion completion) { }
+        public void ReportCompleted(DateTimeOffset now, string systemName, string message) { }
+        public void ReportFailure(ReceiveCallEpisodeSnapshot episode, Exception exception) => throw exception;
+        public Task RunAfterStreamsAsync(ChannelId channelId, IReadOnlyCollection<uint> streamIds, Func<Task> continuation) => continuation();
+        public Task CompletePlaybackAsync(ChannelId channelId, long episodeId) => Task.CompletedTask;
+        public ChannelId? ResolveRecordingTarget(ChannelId channelId) => channelId;
+        public void StopRecording(ChannelId channelId, long episodeId) => CompletedEpisodes.Add(episodeId);
+        public string DescribeSignalQuality(IRadioMediaFrame traffic) => string.Empty;
+        public void Project(ConsoleCallHistoryRecord record) { }
+        public void Log(DateTimeOffset timestamp, string source, DebugLogSeverity severity, string message) { }
+        public void Projected(ChannelId channel, ChannelReceiveProjectionResult result) { }
+        public void IgnoredLate(ChannelId channel, uint streamId, DateTimeOffset now) { }
+        public void HistoryChanged() { }
+        public void NonCallTerminator(SystemId system) { }
+    }
 
     private sealed class Rig : IReceiveMediaState, IReceiveMediaWork, IReceiveMediaPresentation, IReceiveIngressPresentation, IReceiveIngressProjection, IAsyncDisposable
     {
