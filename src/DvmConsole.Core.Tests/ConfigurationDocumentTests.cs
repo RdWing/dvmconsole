@@ -54,6 +54,25 @@ public sealed class ConfigurationDocumentTests
             type: patch
         """;
 
+    [Theory]
+    [InlineData(65)]
+    [InlineData(101)]
+    [InlineData(2_000)]
+    [InlineData(100_000)]
+    public void DeeplyNestedYamlIsRejectedAsInvalidData(int depth)
+    {
+        string nested = new string('[', depth) + new string(']', depth);
+
+        Action[] parsers =
+        [
+            () => ConfigurationDocument.Parse($"systems: {nested}\n"),
+            () => AliasFileLoader.Parse($"{nested}\n"),
+            () => KeyFileLoader.Parse($"keys: {nested}\n")
+        ];
+        Assert.All(parsers, parse =>
+            Assert.Contains("maximum YAML depth", Assert.Throws<InvalidDataException>(parse).Message));
+    }
+
     [Fact]
     public void DuplicateRadioIdentitiesUseUniqueNamesWhenPreservingExtensions()
     {

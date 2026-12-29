@@ -61,11 +61,10 @@ public sealed class ConfigurationDocument
     {
         ArgumentNullException.ThrowIfNull(sourceText);
         YamlResourceGuard.ValidateSource(sourceText, "configuration YAML");
-        var tree = new YamlStream();
+        YamlStream tree;
         try
         {
-            using var reader = new StringReader(sourceText);
-            tree.Load(reader);
+            tree = YamlResourceGuard.Load(sourceText, "configuration YAML");
             YamlResourceGuard.ValidateTree(tree, "configuration YAML");
         }
         catch (YamlDotNet.Core.YamlException exception) when (
