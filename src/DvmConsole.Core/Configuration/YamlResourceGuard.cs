@@ -18,6 +18,26 @@ internal static class YamlResourceGuard
             throw new InvalidDataException($"The {documentName} exceeds the 8 MiB safety limit.");
     }
 
+    /// <summary>
+    /// Parses YAML text. YamlDotNet reports nesting past its own limit as an
+    /// InvalidOperationException; callers handle it as invalid data instead.
+    /// </summary>
+    public static YamlStream Load(string yaml, string documentName)
+    {
+        var stream = new YamlStream();
+        using var reader = new StringReader(yaml);
+        try
+        {
+            stream.Load(reader);
+        }
+        catch (InvalidOperationException exception)
+        {
+            throw new InvalidDataException(
+                $"The {documentName} exceeds the maximum YAML depth of {MaximumDepth}.", exception);
+        }
+        return stream;
+    }
+
     public static void ValidateTree(YamlStream stream, string documentName)
     {
         var pending = new Stack<(YamlNode Node, int Depth)>();

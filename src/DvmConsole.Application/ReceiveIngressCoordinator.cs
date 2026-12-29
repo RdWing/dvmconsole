@@ -227,6 +227,13 @@ internal sealed class ReceiveIngressCoordinator
         }
     }
 
+    public void SynchronizeActiveStreams(string systemName, ReceiveRouteProjectionDecision projection)
+    {
+        foreach ((ReceiveIngressSystem system, ReceiveRouteCoordinator router) in receiveTrafficRouters)
+            if (system.Name.Equals(systemName, StringComparison.OrdinalIgnoreCase))
+                router.SynchronizeActiveStreams(projection);
+    }
+
     private ReceiveStateTargets EnqueuePriorityReceiveAudio(
         ReceiveIngressSystem system,
         ReceiveIngressDecision decision)

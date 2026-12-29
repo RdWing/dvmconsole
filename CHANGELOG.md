@@ -6,6 +6,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.8.1] - 2026-12-28
+
+Changes since 0.8.0.
+
+### Fixed
+
+- Finish calls promptly when the same talkgroup is on more than one card or zone.
+  Activity could keep showing the call as Active, and its recording couldn't be
+  played, until another call on that talkgroup ended.
+
+- Update YamlDotNet to 18.1.2 so a specially crafted configuration file
+  can't crash Console NEO while it loads
+  ([GHSA-r5w3-c3gf-w53h](https://github.com/advisories/GHSA-r5w3-c3gf-w53h)).
+
 ## [0.8.0] - 2026-09-14
 
 Changes since 0.7.0.
@@ -1275,7 +1289,8 @@ Changes since 0.6.2.
 - Add patches, multi-select groups, call history, recordings, web streams, clocks, layouts, themes, startup behavior, and in-application operator documentation.
 - Add support for local and KMM-provided P25 encryption keys while preserving compatibility with existing variable-length AES key material.
 
-[Unreleased]: https://github.com/RdWing/dvmconsole/compare/v0.8.0...HEAD
+[Unreleased]: https://github.com/RdWing/dvmconsole/compare/v0.8.1...HEAD
+[0.8.1]: https://github.com/RdWing/dvmconsole/compare/v0.8.0...v0.8.1
 [0.8.0]: https://github.com/RdWing/dvmconsole/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/RdWing/dvmconsole/compare/v0.6.2...v0.7.0
 [0.6.2]: https://github.com/RdWing/dvmconsole/compare/v0.6.1...v0.6.2

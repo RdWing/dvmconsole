@@ -129,6 +129,7 @@ internal sealed class ReceiveChannelTrafficCoordinator(
         DateTimeOffset now)
     {
         ChannelReceiveProjectionResult result = ChannelReceiveProjection.Advance(channel, projection, now);
+        ingress.SynchronizeActiveStreams(channel.Runtime.Definition.SystemName, projection);
         port.Projected(channel.Id, result);
         ReceiveStreamDecision applied = result.Decision!.Value;
         if (applied.Transition is not (

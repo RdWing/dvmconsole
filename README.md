@@ -29,16 +29,16 @@ For amateur and educational use. **Not for public- or life-safety operation.**
 
 Choose the package for your computer. Extract ZIP archives before launching;
 Linux AppImages run as a single executable. Check the release page for the
-latest downloads and availability of the v0.8.0 packages listed below:
+latest downloads and availability of the v0.8.1 packages listed below:
 
 | Platform | Package | Requirements |
 | --- | --- | --- |
-| Apple Silicon Mac | `dvmconsole-0.8.0-osx-arm64.zip` | macOS 14+ supported; macOS 12 and 13 best effort |
-| Intel Mac | `dvmconsole-0.8.0-osx-x64.zip` | macOS 14+ supported; macOS 12 and 13 best effort |
-| Windows x64 | `dvmconsole-0.8.0-win-x64.zip` | Windows x64 |
-| Windows ARM64 | `dvmconsole-0.8.0-win-arm64.zip` | Windows ARM64 |
-| Linux x64 | `DVMConsole-0.8.0-x86_64.AppImage` | x64 Linux with PipeWire and GLIBC 2.34+ |
-| Linux ARM64 | `DVMConsole-0.8.0-aarch64.AppImage` | ARM64 Linux with PipeWire and GLIBC 2.34+ |
+| Apple Silicon Mac | `dvmconsole-0.8.1-osx-arm64.zip` | macOS 14+ supported; macOS 12 and 13 best effort |
+| Intel Mac | `dvmconsole-0.8.1-osx-x64.zip` | macOS 14+ supported; macOS 12 and 13 best effort |
+| Windows x64 | `dvmconsole-0.8.1-win-x64.zip` | Windows x64 |
+| Windows ARM64 | `dvmconsole-0.8.1-win-arm64.zip` | Windows ARM64 |
+| Linux x64 | `DVMConsole-0.8.1-x86_64.AppImage` | x64 Linux with PipeWire and GLIBC 2.34+ |
+| Linux ARM64 | `DVMConsole-0.8.1-aarch64.AppImage` | ARM64 Linux with PipeWire and GLIBC 2.34+ |
 | iPhone and iPad | [Join the TestFlight beta](https://testflight.apple.com/join/KuYtQqja) | iOS/iPadOS 15 or newer; older-device testing is ongoing |
 
 **[Download the latest release →](https://github.com/RdWing/dvmconsole/releases/latest)**
@@ -132,7 +132,7 @@ If the application closes unexpectedly, preserve
 2. Make it executable, replacing the filename with the package you downloaded:
 
    ```sh
-   chmod +x DVMConsole-0.8.0-x86_64.AppImage
+   chmod +x DVMConsole-0.8.1-x86_64.AppImage
    ```
 
 3. Run the AppImage. Choose **File > New Configuration** to start in Studio,
@@ -216,6 +216,14 @@ interfaces, see [RadioConsole2](https://github.com/W3AXL/RadioConsole2) and
 </details>
 
 ## What’s new in DVM Console NEO
+
+### 0.8.1: Calls that finish when they should
+
+Version 0.8.1 fixes calls that stayed Active after they ended when their
+talkgroup was on more than one card or zone. Those calls now close within a few
+seconds, and their recordings are ready to play without waiting for more traffic.
+
+[Read the 0.8.1 release notes →](docs/releases/v0.8.1.md)
 
 ### 0.8.0: Console NEO on iPhone and iPad
 

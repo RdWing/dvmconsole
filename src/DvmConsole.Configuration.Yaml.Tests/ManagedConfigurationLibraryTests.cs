@@ -53,6 +53,18 @@ public sealed class ManagedConfigurationLibraryTests : IDisposable
     }
 
     [Fact]
+    public async Task ImportRejectsDeeplyNestedYamlAsInvalidData()
+    {
+        var library = new ManagedConfigurationLibrary(root);
+        string nested = new string('[', 2_000) + new string(']', 2_000);
+        var source = new MemoryDocumentSet("nested.yml", "nested", $"systems: {nested}\n");
+
+        await Assert.ThrowsAsync<InvalidDataException>(() =>
+            library.ImportAsync(source, new ConfigurationImportOptions()).AsTask());
+        Assert.Null(library.Active);
+    }
+
+    [Fact]
     public async Task BlankDraftCanBeMaterializedForEditingButCannotBeCommitted()
     {
         var library = new ManagedConfigurationLibrary(root);

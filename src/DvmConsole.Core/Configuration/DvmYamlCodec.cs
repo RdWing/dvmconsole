@@ -16,9 +16,7 @@ internal static class DvmYamlCodec
         ArgumentNullException.ThrowIfNull(yaml);
         YamlResourceGuard.ValidateSource(yaml, documentName);
 
-        var stream = new YamlStream();
-        using var reader = new StringReader(yaml);
-        stream.Load(reader);
+        YamlStream stream = YamlResourceGuard.Load(yaml, documentName);
         if (stream.Documents.Count == 0)
             throw new InvalidDataException($"The {documentName} did not contain a YAML document.");
         YamlResourceGuard.ValidateTree(stream, documentName);

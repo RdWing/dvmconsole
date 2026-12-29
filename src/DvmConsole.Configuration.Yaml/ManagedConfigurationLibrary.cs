@@ -840,9 +840,7 @@ public sealed class ManagedConfigurationLibrary : IConfigurationLibrary, IActive
 
     private static (string Yaml, string? Warning) RepairMisplacedZoneEntries(string yaml)
     {
-        var stream = new YamlStream();
-        using (var reader = new StringReader(yaml))
-            stream.Load(reader);
+        YamlStream stream = YamlResourceGuard.Load(yaml, "configuration YAML");
         if (stream.Documents.Count != 1 ||
             stream.Documents[0].RootNode is not YamlMappingNode root ||
             !TryGetMappingValue(root, "systems", out YamlSequenceNode? systems) ||
